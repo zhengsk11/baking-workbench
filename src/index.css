@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  /* Warm bakery palette */
+  --color-cream: #faf7f2;
+  --color-cream-dark: #f3ece3;
+  --color-dough: #efe6d8;
+  --color-caramel: #d4a373;
+  --color-caramel-dark: #b5835a;
+  --color-rose: #f4a3b4;
+  --color-rose-dark: #e0788f;
+  --color-rose-soft: #fde8ec;
+  --color-chocolate: #5d4037;
+  --color-ink: #2d2420;
+  --color-ink-light: #6b5e58;
+  --color-muted: #9e948e;
+
+  /* Semantic colors */
+  --color-bg: var(--color-cream);
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-border: #efe6d8;
+  --color-text: var(--color-ink);
+  --color-text-secondary: var(--color-ink-light);
+  --color-text-muted: var(--color-muted);
+  --color-primary: var(--color-rose-dark);
+  --color-primary-bg: var(--color-rose-soft);
+  --color-accent: var(--color-caramel);
+
+  --font-sans: "Inter", "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+}
+
+:root {
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html.dark {
+  --color-bg: #1a1714;
+  --color-surface: #252019;
+  --color-surface-elevated: #2f2820;
+  --color-border: #3d342b;
+  --color-text: #f5f0eb;
+  --color-text-secondary: #c4bbb2;
+  --color-text-muted: #8f8379;
+  --color-primary: #f4a3b4;
+  --color-primary-bg: rgba(244, 163, 180, 0.15);
+  --color-cream-dark: #2a241e;
+  --color-dough: #332b24;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-dough);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-caramel);
+}
+
+/* Focus styles */
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Utility helpers */
+.text-balance {
+  text-wrap: balance;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+}
+
+html.dark .glass {
+  background: rgba(37, 32, 25, 0.75);
+}
