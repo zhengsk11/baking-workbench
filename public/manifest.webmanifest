@@ -1,0 +1,68 @@
+{
+  "name": "烘焙工作台",
+  "short_name": "烘焙台",
+  "description": "配方管理、成本计算、份量换算、采购清单、烘焙计时器，一站式烘焙工作台",
+  "start_url": "/baking-workbench/",
+  "scope": "/baking-workbench/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf7f2",
+  "theme_color": "#e0788f",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "categories": ["food", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-384.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "新建配方",
+      "short_name": "新建",
+      "description": "快速创建新配方",
+      "url": "/baking-workbench/?action=new",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "采购清单",
+      "short_name": "采购",
+      "description": "查看采购清单",
+      "url": "/baking-workbench/?action=shopping",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

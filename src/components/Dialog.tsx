@@ -24,7 +24,7 @@ export function Dialog({ open, onClose, title, children, className }: DialogProp
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -33,16 +33,16 @@ export function Dialog({ open, onClose, title, children, className }: DialogProp
             className="absolute inset-0 bg-black/40 backdrop-blur-sm"
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 16 }}
-            transition={{ type: 'spring', duration: 0.35, bounce: 0.1 }}
+            initial={{ opacity: 0, y: 40, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 40, scale: 0.98 }}
+            transition={{ type: 'spring', duration: 0.4, bounce: 0.08 }}
             className={cn(
-              'relative max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-3xl bg-surface shadow-2xl dark:bg-surface-elevated',
+              'relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:max-w-2xl sm:rounded-3xl dark:bg-surface-elevated',
               className,
             )}
           >
-            <div className="flex items-center justify-between border-b border-border px-6 py-4 dark:border-chocolate">
+            <div className="flex shrink-0 items-center justify-between border-b border-border px-6 py-4 dark:border-chocolate">
               <h2 className="text-xl font-bold text-rose-dark">{title}</h2>
               <button
                 onClick={onClose}
@@ -52,7 +52,7 @@ export function Dialog({ open, onClose, title, children, className }: DialogProp
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="overflow-y-auto p-6">{children}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6">{children}</div>
           </motion.div>
         </div>
       )}

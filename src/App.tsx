@@ -10,6 +10,7 @@ import { RecipeDetail } from './components/RecipeDetail'
 import { RecipeForm } from './components/RecipeForm'
 import { ShoppingList } from './components/ShoppingList'
 import { Timer } from './components/Timer'
+import { InstallPrompt } from './components/InstallPrompt'
 import { useRecipes } from './hooks/useRecipes'
 import { useTheme } from './hooks/useTheme'
 import type { Category, Recipe } from './types'
@@ -215,6 +216,8 @@ function App() {
         onClose={() => setIsTimerOpen(false)}
         defaultMinutes={selectedRecipe ? parseInt(selectedRecipe.time) || 0 : 0}
       />
+
+      <InstallPrompt />
     </div>
   )
 }
