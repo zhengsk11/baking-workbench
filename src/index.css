@@ -102,3 +102,48 @@ body {
 html.dark .glass {
   background: rgba(37, 32, 25, 0.75);
 }
+
+/* 减少动画 - 尊重用户偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 打印样式 */
+@media print {
+  /* 隐藏不需要打印的元素 */
+  header,
+  aside,
+  button,
+  .no-print {
+    display: none !important;
+  }
+
+  /* 重置背景和颜色 */
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* 配方卡片和详情页优化打印排版 */
+  .rounded-3xl,
+  .rounded-2xl {
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+
+  /* 确保链接显示 URL */
+  a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #666;
+  }
+}
+

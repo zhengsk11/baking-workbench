@@ -8,6 +8,7 @@ import {
   Users,
 } from 'lucide-react'
 import type { Recipe } from '../types'
+import { CATEGORY_EMOJI } from '../types'
 import { calculateRecipeCost, calculateUnitCost, cn } from '../utils/helpers'
 import { StarRating } from './StarRating'
 
@@ -19,7 +20,7 @@ interface RecipeCardProps {
   onToggleShopping: (id: string) => void
   onEdit: (recipe: Recipe) => void
   onClone: (recipe: Recipe) => void
-  onDelete: (id: string) => void
+  onDelete: (recipe: Recipe) => void
   onToggleFavorite: (id: string) => void
 }
 
@@ -41,12 +42,28 @@ export function RecipeCard({
     <div
       onClick={() => onSelect(recipe.id)}
       className={cn(
-        'group relative cursor-pointer overflow-hidden rounded-2xl border bg-surface p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:bg-surface-elevated',
+        'group relative cursor-pointer overflow-hidden rounded-2xl border bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:bg-surface-elevated',
         selected
           ? 'border-rose-dark ring-2 ring-rose-dark/20'
           : 'border-border hover:border-rose-dark/40 dark:border-chocolate',
       )}
     >
+      {/* 成品图 */}
+      {recipe.imageData ? (
+        <div className="h-32 w-full overflow-hidden sm:h-40">
+          <img
+            src={recipe.imageData}
+            alt={recipe.name}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        </div>
+      ) : (
+        <div className="flex h-20 items-center justify-center bg-gradient-to-br from-cream-dark to-dough text-5xl dark:from-chocolate dark:to-chocolate/50">
+          {CATEGORY_EMOJI[recipe.category] || '🍰'}
+        </div>
+      )}
+
+      <div className="p-5">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <h3 className="text-lg font-bold text-ink dark:text-cream">{recipe.name}</h3>
@@ -123,13 +140,13 @@ export function RecipeCard({
           加入采购
         </label>
 
-        <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="flex items-center gap-1">
           <button
             onClick={(e) => {
               e.stopPropagation()
               onClone(recipe)
             }}
-            className="rounded-lg p-1.5 text-muted hover:bg-cream-dark hover:text-ink dark:hover:bg-chocolate dark:hover:text-cream"
+            className="rounded-lg p-1.5 text-muted transition-colors hover:bg-cream-dark hover:text-ink dark:hover:bg-chocolate dark:hover:text-cream"
             aria-label="复制配方"
             title="复制配方"
           >
@@ -140,7 +157,7 @@ export function RecipeCard({
               e.stopPropagation()
               onEdit(recipe)
             }}
-            className="rounded-lg p-1.5 text-muted hover:bg-cream-dark hover:text-ink dark:hover:bg-chocolate dark:hover:text-cream"
+            className="rounded-lg p-1.5 text-muted transition-colors hover:bg-cream-dark hover:text-ink dark:hover:bg-chocolate dark:hover:text-cream"
             aria-label="编辑"
           >
             <Edit2 className="h-4 w-4" />
@@ -148,16 +165,15 @@ export function RecipeCard({
           <button
             onClick={(e) => {
               e.stopPropagation()
-              if (confirm(`确定删除「${recipe.name}」吗？`)) {
-                onDelete(recipe.id)
-              }
+              onDelete(recipe)
             }}
-            className="rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/30"
+            className="rounded-lg p-1.5 text-muted transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/30"
             aria-label="删除"
           >
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
+      </div>
       </div>
     </div>
   )

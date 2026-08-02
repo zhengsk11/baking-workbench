@@ -1,8 +1,9 @@
-import { ClipboardPaste, Plus, Trash2, X } from 'lucide-react'
+import { Camera, ClipboardPaste, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Ingredient, Recipe } from '../types'
 import { CATEGORIES } from '../types'
-import { generateId } from '../utils/helpers'
+import { compressImage, generateId } from '../utils/helpers'
+import { ConfirmDialog } from './ConfirmDialog'
 import { Dialog } from './Dialog'
 import { StarRating } from './StarRating'
 
@@ -82,6 +83,7 @@ export function RecipeForm({ open, onClose, onSave, initialRecipe }: RecipeFormP
   const [ingredients, setIngredients] = useState<Ingredient[]>([emptyIngredient()])
   const [steps, setSteps] = useState<string[]>([''])
   const [notes, setNotes] = useState('')
+  const [imageData, setImageData] = useState<string>('')
 
   // 批量粘贴相关状态
   const [showBulkIngredients, setShowBulkIngredients] = useState(false)
@@ -89,8 +91,13 @@ export function RecipeForm({ open, onClose, onSave, initialRecipe }: RecipeFormP
   const [showBulkSteps, setShowBulkSteps] = useState(false)
   const [bulkStepsText, setBulkStepsText] = useState('')
 
+  // 关闭确认
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false)
+  const [isDirty, setIsDirty] = useState(false)
+
   const bulkIngredientRef = useRef<HTMLTextAreaElement>(null)
   const bulkStepRef = useRef<HTMLTextAreaElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -105,6 +112,7 @@ export function RecipeForm({ open, onClose, onSave, initialRecipe }: RecipeFormP
       setIngredients(initialRecipe.ingredients.length ? initialRecipe.ingredients : [emptyIngredient()])
       setSteps(initialRecipe.steps.length ? initialRecipe.steps : [''])
       setNotes(initialRecipe.notes || '')
+      setImageData(initialRecipe.imageData || '')
     } else {
       setCategory('蛋糕类')
       setName('')
@@ -116,13 +124,20 @@ export function RecipeForm({ open, onClose, onSave, initialRecipe }: RecipeFormP
       setIngredients([emptyIngredient()])
       setSteps([''])
       setNotes('')
+      setImageData('')
     }
     // 重置批量粘贴状态
     setShowBulkIngredients(false)
     setBulkIngredientsText('')
     setShowBulkSteps(false)
     setBulkStepsText('')
+    setIsDirty(false)
   }, [open, initialRecipe])
+
+  // 监听表单变化标记为 dirty
+  useEffect(() => {
+    if (open) setIsDirty(true)
+  }, [open, name, category, difficulty, temperature, time, yieldAmount, yieldUnit, ingredients, steps, notes, imageData])
 
   // 批量粘贴面板打开时自动聚焦
   useEffect(() => {
@@ -235,6 +250,27 @@ export function RecipeForm({ open, onClose, onSave, initialRecipe }: RecipeFormP
     setBulkStepsText('')
   }
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    try {
+      const compressed = await compressImage(file, 400, 0.7)
+      setImageData(compressed)
+    } catch {
+      // 压缩失败，忽略
+    }
+    // 清空 input 以便重复选择同一文件
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
+  const handleClose = () => {
+    if (isDirty) {
+      setShowCloseConfirm(true)
+    } else {
+      onClose()
+    }
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const validIngredients = ingredients.filter((i) => i.name.trim())
@@ -251,8 +287,10 @@ export function RecipeForm({ open, onClose, onSave, initialRecipe }: RecipeFormP
       ingredients: validIngredients,
       steps: validSteps,
       notes: notes.trim(),
+      imageData: imageData || undefined,
       isFavorite: initialRecipe?.isFavorite ?? false,
     })
+    setIsDirty(false)
   }
 
   const inputClass =
@@ -261,8 +299,52 @@ export function RecipeForm({ open, onClose, onSave, initialRecipe }: RecipeFormP
     'h-10 flex-1 rounded-xl border border-border bg-cream-dark px-3 text-sm text-ink placeholder:text-muted focus:border-rose-dark focus:outline-none dark:border-chocolate dark:bg-chocolate dark:text-cream'
 
   return (
-    <Dialog open={open} onClose={onClose} title={initialRecipe ? '编辑配方' : '新建配方'}>
+    <Dialog open={open} onClose={handleClose} title={initialRecipe ? '编辑配方' : '新建配方'}>
       <form onSubmit={handleSubmit} className="space-y-5">
+        {/* 图片上传 */}
+        <div className="flex items-center gap-4">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={handleImageUpload}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border bg-cream-dark transition-colors hover:border-rose-dark dark:border-chocolate dark:bg-chocolate"
+          >
+            {imageData ? (
+              <>
+                <img src={imageData} alt="成品图" className="h-full w-full object-cover" />
+                <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity hover:opacity-100">
+                  <Camera className="h-6 w-6 text-white" />
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-col items-center gap-1 text-muted">
+                <Camera className="h-6 w-6" />
+                <span className="text-xs">成品图</span>
+              </div>
+            )}
+          </button>
+          {imageData && (
+            <button
+              type="button"
+              onClick={() => setImageData('')}
+              className="flex items-center gap-1 text-xs font-medium text-muted hover:text-red-500"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              移除图片
+            </button>
+          )}
+          <p className="flex-1 text-xs text-muted">
+            点击上传成品图（可选），手机可拍照
+          </p>
+        </div>
+
         {/* Category */}
         <div>
           <label className="mb-1.5 block text-sm font-semibold text-ink dark:text-cream">分类</label>
@@ -586,7 +668,7 @@ export function RecipeForm({ open, onClose, onSave, initialRecipe }: RecipeFormP
         <div className="flex justify-end gap-3 pt-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="h-11 rounded-xl border border-border bg-surface px-6 text-sm font-semibold text-ink transition-colors hover:bg-cream-dark dark:border-chocolate dark:bg-surface-elevated dark:text-cream dark:hover:bg-chocolate"
           >
             取消
@@ -599,6 +681,22 @@ export function RecipeForm({ open, onClose, onSave, initialRecipe }: RecipeFormP
           </button>
         </div>
       </form>
+
+      {/* 关闭确认弹窗 */}
+      <ConfirmDialog
+        open={showCloseConfirm}
+        title="未保存的修改"
+        message="当前表单有未保存的修改，确定要关闭吗？"
+        confirmText="放弃修改"
+        cancelText="继续编辑"
+        variant="warning"
+        onConfirm={() => {
+          setShowCloseConfirm(false)
+          setIsDirty(false)
+          onClose()
+        }}
+        onCancel={() => setShowCloseConfirm(false)}
+      />
     </Dialog>
   )
 }

@@ -1,5 +1,6 @@
-import { SearchX } from 'lucide-react'
-import type { Recipe } from '../types'
+import { ArrowDownUp, SearchX } from 'lucide-react'
+import type { Recipe, SortMode } from '../types'
+import { cn } from '../utils/helpers'
 import { RecipeCard } from './RecipeCard'
 
 interface RecipeListProps {
@@ -10,10 +11,19 @@ interface RecipeListProps {
   onToggleShopping: (id: string) => void
   onEdit: (recipe: Recipe) => void
   onClone: (recipe: Recipe) => void
-  onDelete: (id: string) => void
+  onDelete: (recipe: Recipe) => void
   onToggleFavorite: (id: string) => void
   onOpenTimer: () => void
+  sortMode: SortMode
+  onSortChange: (mode: SortMode) => void
 }
+
+const SORT_OPTIONS: { value: SortMode; label: string }[] = [
+  { value: 'recent', label: '最近添加' },
+  { value: 'name', label: '名称' },
+  { value: 'difficulty', label: '难度' },
+  { value: 'favorite', label: '收藏优先' },
+]
 
 export function RecipeList({
   recipes,
@@ -25,6 +35,8 @@ export function RecipeList({
   onClone,
   onDelete,
   onToggleFavorite,
+  sortMode,
+  onSortChange,
 }: RecipeListProps) {
   if (recipes.length === 0) {
     return (
@@ -47,6 +59,27 @@ export function RecipeList({
         <span className="rounded-full bg-cream-dark px-2.5 py-0.5 text-xs font-medium text-ink-light dark:bg-chocolate dark:text-cream/70">
           {recipes.length} 个
         </span>
+      </div>
+
+      {/* 排序栏 */}
+      <div className="mb-4 flex items-center gap-2">
+        <ArrowDownUp className="h-4 w-4 text-muted" />
+        <div className="flex flex-wrap gap-1.5">
+          {SORT_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              onClick={() => onSortChange(opt.value)}
+              className={cn(
+                'rounded-lg px-3 py-1 text-xs font-medium transition-colors',
+                sortMode === opt.value
+                  ? 'bg-rose-dark text-white'
+                  : 'bg-cream-dark text-ink-light hover:bg-rose-soft hover:text-rose-dark dark:bg-chocolate dark:text-cream/70',
+              )}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

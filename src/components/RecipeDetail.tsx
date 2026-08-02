@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  CheckCircle,
   Clock,
   Copy,
   Edit2,
@@ -9,7 +10,7 @@ import {
   Trash2,
   Users,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Recipe } from '../types'
 import {
   calculateScaledCost,
@@ -40,6 +41,46 @@ export function RecipeDetail({
 }: RecipeDetailProps) {
   const [scale, setScale] = useState(1)
 
+  // 步骤完成状态（按配方 ID 持久化到 localStorage）
+  const stepCheckKey = `baking-workbench-steps-${recipe.id}`
+  const [completedSteps, setCompletedSteps] = useState<Set<number>>(() => {
+    try {
+      const saved = localStorage.getItem(stepCheckKey)
+      if (saved) return new Set(JSON.parse(saved))
+    } catch {
+      // ignore
+    }
+    return new Set()
+  })
+
+  // 配方切换时重新加载步骤状态
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(stepCheckKey)
+      setCompletedSteps(saved ? new Set(JSON.parse(saved)) : new Set())
+    } catch {
+      setCompletedSteps(new Set())
+    }
+  }, [stepCheckKey])
+
+  const toggleStep = (index: number) => {
+    setCompletedSteps((prev) => {
+      const next = new Set(prev)
+      if (next.has(index)) next.delete(index)
+      else next.add(index)
+      try {
+        localStorage.setItem(stepCheckKey, JSON.stringify([...next]))
+      } catch {
+        // ignore
+      }
+      return next
+    })
+  }
+
+  const stepProgress = recipe.steps.length > 0
+    ? Math.round((completedSteps.size / recipe.steps.length) * 100)
+    : 0
+
   const scaledIngredients = useMemo(
     () => recipe.ingredients.map((i) => scaleIngredient(i, scale)),
     [recipe.ingredients, scale],
@@ -63,7 +104,14 @@ export function RecipeDetail({
       </button>
 
       {/* Header */}
-      <div className="mb-6 rounded-3xl border border-border bg-surface p-6 shadow-sm dark:border-chocolate dark:bg-surface-elevated">
+      <div className="mb-6 overflow-hidden rounded-3xl border border-border bg-surface shadow-sm dark:border-chocolate dark:bg-surface-elevated">
+        {/* 成品图 */}
+        {recipe.imageData && (
+          <div className="h-48 w-full overflow-hidden sm:h-64">
+            <img src={recipe.imageData} alt={recipe.name} className="h-full w-full object-cover" />
+          </div>
+        )}
+        <div className="p-6">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -142,6 +190,7 @@ export function RecipeDetail({
             {recipe.notes}
           </div>
         )}
+        </div>
       </div>
 
       {/* Scaling */}
@@ -185,16 +234,53 @@ export function RecipeDetail({
 
       {/* Steps */}
       <div className="rounded-3xl border border-border bg-surface p-6 shadow-sm dark:border-chocolate dark:bg-surface-elevated">
-        <h3 className="mb-4 text-lg font-bold text-ink dark:text-cream">步骤</h3>
-        <ol className="space-y-4">
-          {recipe.steps.map((step, index) => (
-            <li key={index} className="flex gap-4">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-soft text-sm font-bold text-rose-dark">
-                {index + 1}
-              </span>
-              <p className="pt-1 text-sm leading-relaxed text-ink dark:text-cream/90">{step}</p>
-            </li>
-          ))}
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-lg font-bold text-ink dark:text-cream">步骤</h3>
+          {recipe.steps.length > 0 && (
+            <span className="text-sm font-medium text-muted">
+              {completedSteps.size}/{recipe.steps.length} 已完成
+            </span>
+          )}
+        </div>
+
+        {/* 进度条 */}
+        {recipe.steps.length > 0 && (
+          <div className="mb-5 h-2 overflow-hidden rounded-full bg-cream-dark dark:bg-chocolate">
+            <div
+              className="h-full rounded-full bg-rose-dark transition-all duration-300"
+              style={{ width: `${stepProgress}%` }}
+            />
+          </div>
+        )}
+
+        <ol className="space-y-3">
+          {recipe.steps.map((step, index) => {
+            const isDone = completedSteps.has(index)
+            return (
+              <li key={index} className="flex gap-3">
+                <button
+                  onClick={() => toggleStep(index)}
+                  className={cn(
+                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-all',
+                    isDone
+                      ? 'bg-rose-dark text-white'
+                      : 'bg-cream-dark text-ink-light hover:bg-rose-soft hover:text-rose-dark dark:bg-chocolate dark:text-cream/70',
+                  )}
+                  aria-label={isDone ? '标记为未完成' : '标记为已完成'}
+                >
+                  {isDone ? <CheckCircle className="h-5 w-5" /> : index + 1}
+                </button>
+                <p className={cn(
+                  'pt-1 text-sm leading-relaxed transition-colors',
+                  isDone
+                    ? 'text-muted line-through'
+                    : 'text-ink dark:text-cream/90',
+                )}>
+                  {step}
+                </p>
+              </li>
+            )
+          })}
         </ol>
       </div>
     </div>

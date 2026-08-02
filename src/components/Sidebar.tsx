@@ -1,4 +1,4 @@
-import { ChefHat, Home, Menu, Monitor, Moon, Sun, X } from 'lucide-react'
+import { ChefHat, Database, Home, Heart, Menu, Monitor, Moon, Sun, X } from 'lucide-react'
 import { useState } from 'react'
 import { CATEGORIES, type Category } from '../types'
 import { cn } from '../utils/helpers'
@@ -7,9 +7,13 @@ import type { Theme } from '../types'
 interface SidebarProps {
   activeCategory: Category
   onCategoryChange: (category: Category) => void
+  showFavorites: boolean
+  onToggleFavorites: () => void
   theme: Theme
   onThemeChange: (theme: Theme) => void
   recipeCountByCategory: Record<string, number>
+  favoriteCount: number
+  onDataManage: () => void
 }
 
 const THEME_OPTIONS: { value: Theme; label: string; icon: typeof Sun }[] = [
@@ -21,11 +25,30 @@ const THEME_OPTIONS: { value: Theme; label: string; icon: typeof Sun }[] = [
 export function Sidebar({
   activeCategory,
   onCategoryChange,
+  showFavorites,
+  onToggleFavorites,
   theme,
   onThemeChange,
   recipeCountByCategory,
+  favoriteCount,
+  onDataManage,
 }: SidebarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  const handleCategoryClick = (cat: Category) => {
+    onCategoryChange(cat)
+    setMobileOpen(false)
+  }
+
+  const handleFavClick = () => {
+    onToggleFavorites()
+    setMobileOpen(false)
+  }
+
+  const handleDataClick = () => {
+    onDataManage()
+    setMobileOpen(false)
+  }
 
   const content = (
     <div className="flex h-full flex-col">
@@ -40,17 +63,38 @@ export function Sidebar({
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
+        {/* 收藏快捷筛选 */}
+        <button
+          onClick={handleFavClick}
+          className={cn(
+            'flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200',
+            showFavorites
+              ? 'bg-rose-soft text-rose-dark dark:bg-rose-950/30'
+              : 'text-ink-light hover:bg-cream-dark dark:text-cream/80 dark:hover:bg-chocolate',
+          )}
+        >
+          <span className="flex items-center gap-3">
+            <Heart className={cn('h-4 w-4', showFavorites && 'fill-rose-dark')} />
+            收藏
+          </span>
+          <span
+            className={cn(
+              'rounded-full px-2 py-0.5 text-xs',
+              showFavorites ? 'bg-rose-dark text-white' : 'bg-cream-dark text-ink-light dark:bg-chocolate dark:text-cream/70',
+            )}
+          >
+            {favoriteCount}
+          </span>
+        </button>
+
         {CATEGORIES.map((category) => {
           const Icon = category === '全部配方' ? Home : undefined
           const count = recipeCountByCategory[category] ?? 0
-          const isActive = activeCategory === category
+          const isActive = !showFavorites && activeCategory === category
           return (
             <button
               key={category}
-              onClick={() => {
-                onCategoryChange(category)
-                setMobileOpen(false)
-              }}
+              onClick={() => handleCategoryClick(category)}
               className={cn(
                 'flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200',
                 isActive
@@ -76,8 +120,17 @@ export function Sidebar({
         })}
       </nav>
 
-      <div className="border-t border-border p-4 dark:border-chocolate">
-        <p className="mb-2 text-xs font-medium text-muted">主题</p>
+      <div className="space-y-3 border-t border-border p-4 dark:border-chocolate">
+        {/* 数据管理 */}
+        <button
+          onClick={handleDataClick}
+          className="flex w-full items-center gap-2 rounded-xl bg-cream-dark px-3 py-2 text-sm font-medium text-ink-light transition-colors hover:bg-rose-soft hover:text-rose-dark dark:bg-chocolate dark:text-cream/80"
+        >
+          <Database className="h-4 w-4" />
+          数据管理
+        </button>
+
+        <p className="text-xs font-medium text-muted">主题</p>
         <div className="flex gap-1 rounded-xl bg-cream-dark p-1 dark:bg-chocolate">
           {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
             <button
