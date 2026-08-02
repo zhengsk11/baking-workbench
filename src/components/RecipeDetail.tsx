@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   Clock,
+  Copy,
   Edit2,
   Flame,
   Heart,
@@ -22,6 +23,7 @@ interface RecipeDetailProps {
   recipe: Recipe
   onBack: () => void
   onEdit: () => void
+  onClone: () => void
   onDelete: () => void
   onToggleFavorite: () => void
   onOpenTimer: () => void
@@ -31,6 +33,7 @@ export function RecipeDetail({
   recipe,
   onBack,
   onEdit,
+  onClone,
   onDelete,
   onToggleFavorite,
   onOpenTimer,
@@ -83,6 +86,14 @@ export function RecipeDetail({
               aria-label={recipe.isFavorite ? '取消收藏' : '收藏'}
             >
               <Heart className={cn('h-5 w-5', recipe.isFavorite && 'fill-rose-dark')} />
+            </button>
+            <button
+              onClick={onClone}
+              className="rounded-xl p-2 text-muted transition-colors hover:bg-cream-dark hover:text-ink dark:hover:bg-chocolate dark:hover:text-cream"
+              aria-label="复制配方"
+              title="复制配方"
+            >
+              <Copy className="h-5 w-5" />
             </button>
             <button
               onClick={onEdit}

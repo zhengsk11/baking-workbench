@@ -76,6 +76,20 @@ function App() {
     setIsFormOpen(true)
   }
 
+  const handleClone = (recipe: Recipe) => {
+    // 创建副本：名称加"(副本)"，清除 id，进入新建表单
+    const cloned: Omit<Recipe, 'id'> = {
+      ...recipe,
+      name: `${recipe.name}(副本)`,
+      isFavorite: false,
+    }
+    const id = addRecipe(cloned)
+    // 找到刚创建的配方并进入编辑
+    const newRecipe = { ...recipe, id, name: `${recipe.name}(副本)`, isFavorite: false }
+    setEditingRecipe(newRecipe)
+    setIsFormOpen(true)
+  }
+
   const handleSave = (recipe: Omit<Recipe, 'id'>) => {
     if (editingRecipe) {
       updateRecipe(editingRecipe.id, recipe)
@@ -166,6 +180,7 @@ function App() {
               onSelect={setSelectedRecipeId}
               onToggleShopping={toggleShoppingSelection}
               onEdit={handleEdit}
+              onClone={handleClone}
               onDelete={deleteRecipe}
               onToggleFavorite={toggleFavorite}
               onOpenTimer={() => setIsTimerOpen(true)}
@@ -183,6 +198,7 @@ function App() {
                 recipe={selectedRecipe}
                 onBack={() => setSelectedRecipeId(null)}
                 onEdit={() => handleEdit(selectedRecipe)}
+                onClone={() => handleClone(selectedRecipe)}
                 onDelete={() => {
                   deleteRecipe(selectedRecipe.id)
                 }}

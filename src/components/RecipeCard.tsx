@@ -1,5 +1,6 @@
 import {
   Clock,
+  Copy,
   Edit2,
   Flame,
   Heart,
@@ -17,6 +18,7 @@ interface RecipeCardProps {
   onSelect: (id: string) => void
   onToggleShopping: (id: string) => void
   onEdit: (recipe: Recipe) => void
+  onClone: (recipe: Recipe) => void
   onDelete: (id: string) => void
   onToggleFavorite: (id: string) => void
 }
@@ -28,6 +30,7 @@ export function RecipeCard({
   onSelect,
   onToggleShopping,
   onEdit,
+  onClone,
   onDelete,
   onToggleFavorite,
 }: RecipeCardProps) {
@@ -121,6 +124,17 @@ export function RecipeCard({
         </label>
 
         <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              onClone(recipe)
+            }}
+            className="rounded-lg p-1.5 text-muted hover:bg-cream-dark hover:text-ink dark:hover:bg-chocolate dark:hover:text-cream"
+            aria-label="复制配方"
+            title="复制配方"
+          >
+            <Copy className="h-4 w-4" />
+          </button>
           <button
             onClick={(e) => {
               e.stopPropagation()

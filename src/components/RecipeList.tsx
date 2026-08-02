@@ -9,6 +9,7 @@ interface RecipeListProps {
   onSelect: (id: string) => void
   onToggleShopping: (id: string) => void
   onEdit: (recipe: Recipe) => void
+  onClone: (recipe: Recipe) => void
   onDelete: (id: string) => void
   onToggleFavorite: (id: string) => void
   onOpenTimer: () => void
@@ -21,6 +22,7 @@ export function RecipeList({
   onSelect,
   onToggleShopping,
   onEdit,
+  onClone,
   onDelete,
   onToggleFavorite,
 }: RecipeListProps) {
@@ -57,6 +59,7 @@ export function RecipeList({
             onSelect={onSelect}
             onToggleShopping={onToggleShopping}
             onEdit={onEdit}
+            onClone={onClone}
             onDelete={onDelete}
             onToggleFavorite={onToggleFavorite}
           />
